@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "code": "CAM-001",
+      "name": "Item 1",
+      "price": "$00",
+      "size": "M",
+      "image": "",
+      "sold": false
+    },
+    {
+      "code": "CAM-002",
+      "name": "Item 2",
+      "price": "$00",
+      "size": "M",
+      "image": "",
+      "sold": false
+    },
+    {
+      "code": "PAN-001",
+      "name": "Item 3",
+      "price": "$00",
+      "size": "M",
+      "image": "",
+      "sold": false
+    },
+    {
+      "code": "HOO-001",
+      "name": "Item 4",
+      "price": "$00",
+      "size": "M",
+      "image": "",
+      "sold": false
+    }
+  ]
+}
