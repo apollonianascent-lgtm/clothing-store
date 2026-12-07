@@ -2,7 +2,7 @@
 
 The live site is https://apollonianascent-lgtm.github.io/clothing-store/.
 
-Items live in `products.json`. Each item has a unique code, name, price, size, image path, a `sold` flag, and a `soldAt` timestamp (`null` when the item is not sold). Brand name, WhatsApp number, and Instagram handle are still placeholders (`BRAND NAME`, `PHONE`, `HANDLE`) until the real ones are added.
+Items live in `products.json`. Each item has a unique code, name, price, size, image path, a `sold` flag, and a `soldAt` timestamp (`null` when the item is not sold). The brand name is Mood. WhatsApp number and Instagram handle are still placeholders (`PHONE`, `HANDLE`) until the real ones are added.
 
 When an item is sold, the page shows an **Agotado** badge and disables the WhatsApp button. Exactly 3 hours after `soldAt`, the item disappears from the website. That timing is computed in the visitor's browser from their clock, and an open page checks again about every minute so the item hides without a reload. Sold items stay in `products.json` as a record; they are not deleted.
 
