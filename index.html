@@ -50,6 +50,8 @@
 <footer>&copy; 2026 BRAND NAME</footer>
 <script>
   const PHONE = "PHONE";
+  const HIDE_AFTER_MS = 3 * 60 * 60 * 1000;
+  let catalog = [];
 
   function escapeHtml(value) {
     return String(value)
@@ -59,10 +61,29 @@
       .replace(/"/g, "&quot;");
   }
 
-  function renderItems(items) {
+  function soldAtTime(item) {
+    if (!item || !item.soldAt) return null;
+    const time = Date.parse(item.soldAt);
+    return Number.isNaN(time) ? null : time;
+  }
+
+  function isSold(item) {
+    return Boolean(item.sold) || soldAtTime(item) !== null;
+  }
+
+  function isVisible(item, now) {
+    if (!isSold(item)) return true;
+    const soldAt = soldAtTime(item);
+    if (soldAt === null) return true;
+    return now < soldAt + HIDE_AFTER_MS;
+  }
+
+  function renderItems() {
+    const now = Date.now();
     const shop = document.getElementById("shop");
-    shop.innerHTML = items.map((item) => {
-      const sold = Boolean(item.sold);
+    const visible = catalog.filter((item) => isVisible(item, now));
+    shop.innerHTML = visible.map((item) => {
+      const sold = isSold(item);
       const code = item.code || "";
       const name = item.name || "";
       const price = item.price || "";
@@ -76,7 +97,7 @@
       const button = sold
         ? `<a class="btn wa" aria-disabled="true" tabindex="-1">Order on WhatsApp</a>`
         : `<a class="btn wa" href="https://wa.me/${PHONE}?text=${label}">Order on WhatsApp</a>`;
-      return `<div class="card${sold ? " sold" : ""}">
+      return `<div class="card${sold ? " sold" : ""}" data-code="${escapeHtml(code)}">
         ${badge}
         <div class="img">${photo}</div>
         <div class="info">
@@ -95,7 +116,11 @@
       if (!res.ok) throw new Error("Could not load products");
       return res.json();
     })
-    .then((data) => renderItems(data.items || data))
+    .then((data) => {
+      catalog = data.items || data;
+      renderItems();
+      setInterval(renderItems, 60 * 1000);
+    })
     .catch((err) => {
       document.getElementById("shop").innerHTML =
         "<p>Products could not be loaded.</p>";

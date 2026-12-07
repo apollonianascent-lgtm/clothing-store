@@ -2,7 +2,9 @@
 
 The live site is https://apollonianascent-lgtm.github.io/clothing-store/.
 
-Items live in `products.json`. Each item has a unique code, name, price, size, image path, and a `sold` flag. The page reads that file and shows an **Agotado** badge (with the WhatsApp button disabled) when `sold` is `true`. Brand name, WhatsApp number, and Instagram handle are still placeholders (`BRAND NAME`, `PHONE`, `HANDLE`) until the real ones are added.
+Items live in `products.json`. Each item has a unique code, name, price, size, image path, a `sold` flag, and a `soldAt` timestamp (`null` when the item is not sold). Brand name, WhatsApp number, and Instagram handle are still placeholders (`BRAND NAME`, `PHONE`, `HANDLE`) until the real ones are added.
+
+When an item is sold, the page shows an **Agotado** badge and disables the WhatsApp button. Exactly 3 hours after `soldAt`, the item disappears from the website. That timing is computed in the visitor's browser from their clock, and an open page checks again about every minute so the item hides without a reload. Sold items stay in `products.json` as a record; they are not deleted.
 
 ## Product codes
 
@@ -20,12 +22,23 @@ Keep items in `products.json` grouped by prefix, in number order, so the next fr
 
 ## Mark an item as sold
 
-1. Open `products.json`.
-2. Find the item by its code (for example `CAM-001`).
-3. Change `"sold": false` to `"sold": true`.
-4. Save, commit, and push to `main`. GitHub Pages rebuilds in about a minute, and the live card will show **Agotado**.
+The easiest way, from this folder:
 
-To put it back on sale, set `"sold"` to `false` and push again.
+```bash
+python3 mark-sold.py CAM-001
+```
+
+That sets `"sold": true` and `"soldAt"` to the current time in ISO 8601 with timezone, for example `2026-12-06T22:31:00-05:00`. Then commit and push to `main`. GitHub Pages rebuilds in about a minute, and the live card will show **Agotado**. Three hours later it leaves the page.
+
+To undo a sale and put the item back on the site:
+
+```bash
+python3 mark-sold.py CAM-001 --undo
+```
+
+That sets `"sold": false` and `"soldAt": null`. Then commit and push again.
+
+You can also edit `products.json` by hand: find the item by its code, set `"sold": true` and `"soldAt"` to the current time (with timezone), then save, commit, and push.
 
 ## Inventory list for the saleswoman
 
@@ -35,4 +48,4 @@ From this folder, run:
 python3 list-inventory.py
 ```
 
-It prints a plain-text list with these headings: **Código**, **Nombre**, **Talla**, **Precio**, **Estado** (`Disponible` or `Agotado`), plus the next free code for each prefix.
+It prints a plain-text list with these headings: **Código**, **Nombre**, **Talla**, **Precio**, **Estado** (`Disponible` or `Agotado`), **Vendido** (the sale time, or —), and **Visible** (`Sí` if the item still appears on the site, `No` if the 3 hours have passed), plus the next free code for each prefix.
